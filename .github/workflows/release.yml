@@ -1,0 +1,19 @@
+name: release
+on:
+  push:
+    tags: ["sealed-*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the fingerprints
+        run: sha256sum -c fingerprints.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf 'Exactly two locked files. SHA-256 fingerprints:\n\n```\n%s\n```\n\nThe keys will be published here later.\n' "$(cat fingerprints.txt)" > notes.md
+          gh release create "$GITHUB_REF_NAME" list.pdf workings.pdf fingerprints.* --title "LL-2027" --notes-file notes.md --verify-tag
